@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - UCMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="header-content">
+        <h1 class="text-orange">Welcome, {{ current_user.name }}!</h1>
+        <p class="text-muted">Here's your complaint management overview</p>
+    </div>
+    <button class="btn btn-orange btn-lg" onclick="location.href='{{ url_for('submit_complaint') }}'">
+        <i class="fas fa-plus"></i> Submit New Complaint
+    </button>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row stats-grid mt-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon pending">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="stat-content">
+                <h6>Pending</h6>
+                <h3>{{ pending_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon in-progress">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <div class="stat-content">
+                <h6>In Progress</h6>
+                <h3>{{ in_progress_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon resolved">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h6>Resolved</h6>
+                <h3>{{ resolved_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon total">
+                <i class="fas fa-list"></i>
+            </div>
+            <div class="stat-content">
+                <h6>Total</h6>
+                <h3>{{ total_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Complaints Table -->
+<div class="card data-card mt-5">
+    <div class="card-header premium-header">
+        <h5 class="mb-0"><i class="fas fa-inbox"></i> Recent Complaints</h5>
+    </div>
+    <div class="card-body">
+        {% if complaints %}
+        <div class="table-responsive">
+            <table class="table table-premium">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Description</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in complaints %}
+                    <tr data-complaint-id="{{ complaint._id }}">
+                        <td><code>#{{ complaint._id }}</code></td>
+                        <td>{{ complaint.original_text[:50] }}...</td>
+                        <td><span class="badge bg-secondary department-badge">{{ complaint.department }}</span></td>
+                        <td>
+                            <span class="status-badge status-{{ complaint.status.lower()|replace(' ', '-') }}">
+                                {{ complaint.status }}
+                            </span>
+                        </td>
+                        <td>{{ complaint.created_at.strftime('%Y-%m-%d') if complaint.created_at else 'N/A' }}</td>
+                        <td>
+                            <a href="{{ url_for('complaint_detail', complaint_id=complaint._id) }}"
+                                class="btn btn-sm btn-orange">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No complaints yet. Submit your first complaint to get started!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Chart -->
+<div class="row mt-5">
+    <div class="col-md-6">
+        <div class="card data-card">
+            <div class="card-header premium-header">
+                <h5 class="mb-0">Complaints by Department</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card data-card">
+            <div class="card-header premium-header">
+                <h5 class="mb-0">Status Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    initDeptChart({{ dept_stats| tojson }});
+    initStatusChart({{ status_stats| tojson }});
+</script>
+{% endblock %}

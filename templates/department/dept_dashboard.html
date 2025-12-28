@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Department Dashboard - UCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <i class="fas fa-inbox fa-2x text-primary"></i>
+                    <h5 class="card-title mt-2">Total Received</h5>
+                    <p class="card-text display-6">{{ complaints|length }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <i class="fas fa-hourglass fa-2x text-warning"></i>
+                    <h5 class="card-title mt-2">In Progress</h5>
+                    <p class="card-text display-6">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <i class="fas fa-check fa-2x text-success"></i>
+                    <h5 class="card-title mt-2">Completed</h5>
+                    <p class="card-text display-6">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-info"></i>
+                    <h5 class="card-title mt-2">Avg Resolution</h5>
+                    <p class="card-text display-6">2 days</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Pending Complaints</h5>
+                    <span class="badge bg-danger">{{ complaints|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if complaints %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Submitted By</th>
+                                        <th>Description</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for complaint in complaints %}
+                                        <tr>
+                                            <td><small>#{{ complaint._id }}</small></td>
+                                            <td>User</td>
+                                            <td>{{ complaint.original_text[:40] }}...</td>
+                                            <td><span class="badge bg-warning">Normal</span></td>
+                                            <td><span class="badge bg-info">{{ complaint.status|default('Pending') }}</span></td>
+                                            <td>
+                                                <a href="#" class="btn btn-sm btn-outline-success">Resolve</a>
+                                                <a href="#" class="btn btn-sm btn-outline-danger">Reject</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted">No pending complaints</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4 mb-4">
+        <div class="col-md-12">
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

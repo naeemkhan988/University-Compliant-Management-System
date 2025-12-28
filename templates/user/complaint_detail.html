@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Details - UCMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card data-card">
+                <div class="card-header premium-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Complaint Details
+                    </h5>
+                    <span class="status-badge status-{{ complaint.status|lower|replace(' ', '-') }}">
+                        {{ complaint.status }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Complaint ID</p>
+                            <h6><code>#{{ complaint._id }}</code></h6>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Department</p>
+                            <h6><span class="badge bg-info">{{ complaint.department or 'Pending Classification'
+                                    }}</span></h6>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Original Complaint</p>
+                        <div class="p-3 bg-light rounded border">
+                            {{ complaint.original_text or 'No description provided' }}
+                        </div>
+                    </div>
+
+                    {% if complaint.corrected_text %}
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">AI Processed Text</p>
+                        <div class="p-3 bg-light rounded border">
+                            {{ complaint.corrected_text }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if complaint.keywords %}
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Keywords</p>
+                        <div>
+                            {% for keyword in complaint.keywords %}
+                            <span class="badge bg-secondary me-1">{{ keyword }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if complaint.image %}
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">Attached Image</p>
+                        <img src="{{ url_for('static', filename=complaint.image) }}" class="img-fluid rounded"
+                            style="max-height: 300px;">
+                    </div>
+                    {% endif %}
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Submitted On</p>
+                            <h6>{{ complaint.created_at or 'N/A' }}</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Last Updated</p>
+                            <h6>{{ complaint.updated_at or 'N/A' }}</h6>
+                        </div>
+                    </div>
+
+                    {% if complaint.feedback %}
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-comment"></i> Your Feedback</h6>
+                        <p class="mb-1">{{ complaint.feedback }}</p>
+                        {% if complaint.rating %}
+                        <small>Rating: {{ complaint.rating }}/5</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    {% if complaint.status == 'Resolved' and not complaint.feedback %}
+                    <a href="{{ url_for('feedback', complaint_id=complaint._id) }}" class="btn btn-orange">
+                        <i class="fas fa-star"></i> Give Feedback
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

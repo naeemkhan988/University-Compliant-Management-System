@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - UCMS Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="dashboard-header">
+        <div>
+            <h1><i class="fas fa-sliders-h text-orange"></i> System Settings</h1>
+            <p class="text-muted mb-0">Configure system parameters</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card data-card">
+                <div class="card-header premium-header">
+                    <h5><i class="fas fa-envelope"></i> Email Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Server</label>
+                            <input type="text" class="form-control" value="smtp.gmail.com" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Port</label>
+                            <input type="text" class="form-control" value="587" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email Username</label>
+                            <input type="email" class="form-control" placeholder="your-email@gmail.com">
+                        </div>
+                        <button type="button" class="btn btn-orange">Save Email Settings</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card data-card">
+                <div class="card-header premium-header">
+                    <h5><i class="fas fa-cog"></i> General Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">University Name</label>
+                            <input type="text" class="form-control" value="University of Peshawar">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Complaint Timeout (Days)</label>
+                            <input type="number" class="form-control" value="30">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Max Upload Size (MB)</label>
+                            <input type="number" class="form-control" value="16">
+                        </div>
+                        <button type="button" class="btn btn-orange">Save General Settings</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

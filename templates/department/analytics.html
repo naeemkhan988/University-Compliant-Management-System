@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Department Analytics - UCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="dashboard-header">
+        <div>
+            <h1><i class="fas fa-chart-bar text-orange"></i> Department Analytics</h1>
+            <p class="text-muted mb-0">Analyze complaint patterns and trends</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card data-card">
+                <div class="card-header premium-header">
+                    <h5><i class="fas fa-pie-chart"></i> Complaints by Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card data-card">
+                <div class="card-header premium-header">
+                    <h5><i class="fas fa-bar-chart"></i> Complaints by Category</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card data-card">
+        <div class="card-header premium-header">
+            <h5><i class="fas fa-table"></i> Analytics Data</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-premium mb-0">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total Complaints</th>
+                            <th>Pending</th>
+                            <th>Resolved</th>
+                            <th>Avg. Resolution Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if analytics %}
+                        {% for item in analytics %}
+                        <tr>
+                            <td>{{ item._id or item.department }}</td>
+                            <td>{{ item.count }}</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                <div class="empty-state">
+                                    <i class="fas fa-chart-line"></i>
+                                    <p>No analytics data available</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Sample chart initialization
+    if (document.getElementById('statusChart')) {
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Pending', 'In Progress', 'Resolved'],
+                datasets: [{
+                    data: [30, 20, 50],
+                    backgroundColor: ['#ed8936', '#3182ce', '#38a169']
+                }]
+            }
+        });
+    }
+    if (document.getElementById('categoryChart')) {
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Academic', 'IT', 'Maintenance', 'Admin', 'Hostel'],
+                datasets: [{
+                    label: 'Complaints',
+                    data: [12, 8, 15, 6, 10],
+                    backgroundColor: '#ff6600'
+                }]
+            }
+        });
+    }
+</script>
+{% endblock %}
+{% endblock %}

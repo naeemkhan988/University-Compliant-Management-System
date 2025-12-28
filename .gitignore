@@ -1,0 +1,39 @@
+# --- Environment and Dependencies ---
+venv/
+env/
+.env
+.flaskenv
+# (Keep .env.example if you want others to know what variables to set)
+
+# --- Python & Cache ---
+_pycache_/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# --- Database & Storage ---
+# Excluding the SQLite database and local uploads
+ucms.db
+instance/
+static/uploads/*
+!static/uploads/.gitkeep
+
+# --- Logs ---
+logs/*.log
+*.log
+
+# --- Machine Learning Artifacts ---
+# Models and large datasets should usually be ignored
+classifier.joblib
+training_data.csv
+*.pkl
+
+# --- OS & IDE Specific ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Temporary/Test Output ---
+test_output.txt
+test_result.txt

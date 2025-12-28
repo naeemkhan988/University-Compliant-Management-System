@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UCMS - University of Peshawar{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    {% block extra_css %}{% endblock %}
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-premium sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand brand-logo" href="{{ url_for('index') }}">
+                <i class="fas fa-graduation-cap"></i> <strong>UCMS</strong> UOP
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                {% if current_user is defined and current_user.is_authenticated %}
+                <!-- Notifications -->
+                <div class="dropdown">
+                    <button class="btn btn-icon position-relative" id="notificationBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge bg-danger badge-counter">3</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end" id="notificationDropdown">
+                        <h6 class="dropdown-header">Notifications</h6>
+                        <a class="dropdown-item" href="#">Complaint #123 Resolved</a>
+                        <a class="dropdown-item" href="#">New message from Admin</a>
+                        <a class="dropdown-item text-center small" href="#">View All</a>
+                    </div>
+                </div>
+
+                <!-- User Menu -->
+                <div class="dropdown">
+                    <button class="btn btn-profile dropdown-toggle" type="button">
+                        <i class="fas fa-user-circle"></i> {{ current_user.email }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="#">Profile Settings</a></li>
+                        <li><a class="dropdown-item" href="#">Change Password</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline-orange">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-orange">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar (for authenticated users) -->
+    {% if current_user is defined and current_user.is_authenticated %}
+    <div class="sidebar-toggle">
+        <button id="sidebarToggle" class="btn btn-sm btn-dark">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="text-orange"><i class="fas fa-user"></i> {{ current_user.role.upper() }}</h5>
+        </div>
+        <nav class="sidebar-nav">
+            {% if current_user.role == 'student' or current_user.role == 'faculty' or current_user.role == 'user' %}
+            <a href="{{ url_for('dashboard') }}" class="nav-link active"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="{{ url_for('submit_complaint') }}" class="nav-link"><i class="fas fa-plus-circle"></i> New
+                Complaint</a>
+            <a href="#" class="nav-link"><i class="fas fa-list"></i> My Complaints</a>
+            <a href="{{ url_for('notifications') }}" class="nav-link"><i class="fas fa-bell"></i> Notifications</a>
+            {% elif current_user.role == 'department' %}
+            <a href="{{ url_for('dept_dashboard') }}" class="nav-link active"><i class="fas fa-tasks"></i>
+                Department</a>
+            <a href="{{ url_for('manage_complaints') }}" class="nav-link"><i class="fas fa-inbox"></i> Complaints</a>
+            <a href="{{ url_for('dept_analytics') }}" class="nav-link"><i class="fas fa-chart-bar"></i> Analytics</a>
+            {% elif current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link active"><i class="fas fa-cog"></i> Dashboard</a>
+            <a href="{{ url_for('manage_users') }}" class="nav-link"><i class="fas fa-users"></i> Users</a>
+            <a href="{{ url_for('manage_complaints') }}" class="nav-link"><i class="fas fa-inbox"></i> Complaints</a>
+            <a href="{{ url_for('reports') }}" class="nav-link"><i class="fas fa-file-alt"></i> Reports</a>
+            <a href="{{ url_for('system_settings') }}" class="nav-link"><i class="fas fa-sliders-h"></i> Settings</a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}" class="nav-link text-danger"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-content {% if current_user is defined and current_user.is_authenticated %}with-sidebar{% endif %}">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show m-3" role="alert">
+            <i class="fas fa-info-circle"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6 class="text-orange">UCMS UOP</h6>
+                    <p>University of Peshawar Complaint Management System</p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-orange">Quick Links</h6>
+                    <ul class="footer-links">
+                        <li><a href="#">University Website</a></li>
+                        <li><a href="#">Help & Support</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-orange">Contact</h6>
+                    <p>Email: ucms@uop.edu.pk<br>Phone: +92-91-5841903</p>
+                </div>
+            </div>
+            <hr class="divider">
+            <div class="text-center">
+                <p class="small">&copy; 2024 University of Peshawar. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% if current_user.is_authenticated %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
